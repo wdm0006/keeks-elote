@@ -35,6 +35,8 @@ PINNED_SURFACE = [
     "compare_backtests",
     "compare_one_x_two_backtests",
     "compare_portfolio_backtests",
+    "comparison_to_records",
+    "ledger_records",
     "compare_rating_systems",
     "create_arena",
     "edge",
@@ -79,6 +81,8 @@ def test_reexports_are_the_source_objects():
     assert keeks_elote.compare_backtests is comparison.compare_backtests
     assert keeks_elote.compare_one_x_two_backtests is comparison.compare_one_x_two_backtests
     assert keeks_elote.compare_portfolio_backtests is comparison.compare_portfolio_backtests
+    assert keeks_elote.comparison_to_records is comparison.comparison_to_records
+    assert keeks_elote.ledger_records is comparison.ledger_records
     assert keeks_elote.compare_rating_systems is model_evaluation.compare_rating_systems
     assert keeks_elote.create_arena is arena_factory.create_arena
     assert keeks_elote.MultiOutcomeBacktest is multi_outcome_backtest.MultiOutcomeBacktest

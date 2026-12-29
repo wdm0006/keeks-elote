@@ -97,4 +97,5 @@ ledger into its profit and its per-unit-staked return.
    arena_factory
    compare_rating_systems
    compare_backtests
+   comparison_records
    portfolio_backtest

@@ -1,7 +1,7 @@
 """Side-by-side comparison of binary staking configurations."""
 
 import logging
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sized, Tuple
 
 from keeks.bankroll import BankRoll
 from keeks.binary_strategies.base import BaseStrategy
@@ -143,6 +143,37 @@ def compare_portfolio_backtests(
         return backtest.bet_history, {}
 
     return _compare(configurations, execute, "(arena, allocator_factory, bankroll)")
+
+
+def comparison_to_records(
+    rows: Iterable[Mapping[str, Any]],
+    *,
+    data: Optional[Mapping[int, Sized]] = None,
+    protocol: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Return a scalar table and the caller's evaluation settings for any comparison engine.
+
+    A supplied schedule fills in missing period and game counts. Only numeric
+    summary fields are included, leaving nested failure reasons out of the table.
+    """
+    settings = dict(protocol or {})
+    if data is not None:
+        settings.setdefault(
+            "periods", {"min": min(data, default=None), "max": max(data, default=None), "count": len(data)}
+        )
+        settings.setdefault("games", sum(len(games) for games in data.values()))
+
+    records = []
+    for row in rows:
+        record = {key: row[key] for key in ("name", "opening_funds", "closing_funds", "pnl", "roi")}
+        record.update({key: value for key, value in row.get("summary", {}).items() if isinstance(value, (int, float))})
+        records.append(record)
+    return {"protocol": settings, "rows": records}
+
+
+def ledger_records(rows: Iterable[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Label each ledger entry with its configuration, preserving order and nested values."""
+    return [{**entry, "name": row["name"]} for row in rows for entry in row["bet_history"]]
 
 
 def _compare(

@@ -12,7 +12,13 @@ from keeks_elote.backtest import (
     summarize_bet_history,
     to_decimal,
 )
-from keeks_elote.comparison import compare_backtests, compare_one_x_two_backtests, compare_portfolio_backtests
+from keeks_elote.comparison import (
+    compare_backtests,
+    compare_one_x_two_backtests,
+    compare_portfolio_backtests,
+    comparison_to_records,
+    ledger_records,
+)
 from keeks_elote.data_handling import (
     load_csv,
     load_dataframe,
@@ -51,6 +57,8 @@ __all__ = [
     "compare_backtests",
     "compare_one_x_two_backtests",
     "compare_portfolio_backtests",
+    "comparison_to_records",
+    "ledger_records",
     "compare_rating_systems",
     "create_arena",
     "edge",
