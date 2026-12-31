@@ -19,7 +19,7 @@ is that comparison.
 
 import datetime
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple, cast
 
 from keeks.allocation import AllocationSimulator, BaseAllocationStrategy, BinaryBetsModel
 from keeks.bankroll import BankRoll
@@ -183,7 +183,8 @@ class WeeklyPortfolioBacktest:
             stamped: List[Tuple[datetime.datetime, MatchupTuple]] = []
             for matchup, game in zip(matchups, games):
                 match_time = _match_time(game)
-                stamped.append((match_time or datetime.datetime.min, (*matchup[:3], match_time, *matchup[4:])))
+                timed = cast(MatchupTuple, (*matchup[:3], match_time, *matchup[4:]))
+                stamped.append((match_time or datetime.datetime.min, timed))
             stamped.sort(key=lambda pair: pair[0])
             matchups = [matchup for _, matchup in stamped]
         if matchups:
