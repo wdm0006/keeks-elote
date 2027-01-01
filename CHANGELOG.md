@@ -1,6 +1,9 @@
 Unreleased
 
 **Added:**
+ * `comparison_to_records` exports a scalar comparison table with evaluation settings
+   and optional schedule counts. `ledger_records` labels each ledger entry with its
+   configuration name. Both helpers accept all three backtest comparison formats.
  * `compare_one_x_two_backtests` and `compare_portfolio_backtests` extend the `compare_backtests`
    contract (fresh factory state, input order, no ranking, `RuntimeError` naming the
    configuration) to `MultiOutcomeBacktest` (recorded settlement by default) and

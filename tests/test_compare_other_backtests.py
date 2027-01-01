@@ -1,11 +1,12 @@
 """compare_one_x_two_backtests / compare_portfolio_backtests drive the real engines with real BankRolls."""
 
 import copy
+import json
 
 import pytest
 from keeks.bankroll import BankRoll
 
-from keeks_elote import compare_one_x_two_backtests, compare_portfolio_backtests
+from keeks_elote import compare_one_x_two_backtests, compare_portfolio_backtests, comparison_to_records, ledger_records
 from keeks_elote.multi_outcome_backtest import MultiOutcomeBacktest
 from keeks_elote.portfolio_backtest import WeeklyPortfolioBacktest
 
@@ -169,6 +170,23 @@ def pf_factory(weight):
 
 def pf_configs():
     return {"small": pf_factory(0.1), "big": pf_factory(0.5)}
+
+
+@pytest.mark.parametrize("engine", ["one_x_two", "portfolio"])
+def test_export_preserves_the_ledger_schema_and_omits_absent_summary(engine):
+    if engine == "one_x_two":
+        rows = compare_one_x_two_backtests(X2_DATA, x2_configs(), period_to_start_betting=0)
+    else:
+        rows = compare_portfolio_backtests(PF_DATA, pf_configs(), seed=11)
+    before = copy.deepcopy(rows)
+    result = comparison_to_records(rows)
+    fields = ("name", "opening_funds", "closing_funds", "pnl", "roi")
+    assert result == {"protocol": {}, "rows": [{key: row[key] for key in fields} for row in rows]}
+    assert json.loads(json.dumps(result)) == result
+    records = ledger_records(rows)
+    assert len(records) == sum(len(row["bet_history"]) for row in rows) > 0
+    assert records == [dict(entry, name=row["name"]) for row in rows for entry in row["bet_history"]]
+    assert rows == before
 
 
 def test_portfolio_rows_match_the_engine_ledger_exactly():

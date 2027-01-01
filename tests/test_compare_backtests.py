@@ -1,12 +1,13 @@
 """compare_backtests drives the real Backtest with real BankRoll objects and hand-computed values."""
 
 import copy
+import json
 
 import pytest
 from keeks.bankroll import BankRoll
 
 import keeks_elote.comparison as comparison_module
-from keeks_elote import Backtest, compare_backtests, roi
+from keeks_elote import Backtest, compare_backtests, comparison_to_records, ledger_records, roi
 
 
 class FavouriteArena:
@@ -46,6 +47,45 @@ SCHEDULE = {
 
 def configs():
     return {"small": factory(0.1), "big": factory(0.5)}
+
+
+def test_export_separates_flat_counters_and_ledger_from_the_protocol():
+    rows = compare_backtests(SCHEDULE, configs(), period_to_start_betting=1)
+    protocol = {"period_to_start_betting": 1, "tag": "run-1"}
+    before = copy.deepcopy((rows, SCHEDULE, protocol))
+    result = comparison_to_records(rows, data=SCHEDULE, protocol=protocol)
+    assert result["protocol"] == {**protocol, "periods": {"min": 1, "max": 4, "count": 4}, "games": 3}
+    assert result["rows"] == [
+        {
+            "name": row["name"],
+            "opening_funds": row["opening_funds"],
+            "closing_funds": row["closing_funds"],
+            "pnl": row["pnl"],
+            "roi": row["roi"],
+            "total_candidates": 3,
+            "placed_bets": 3,
+            "failed_bets": 0,
+            "skipped_zero_stake": 0,
+            "wins": 2,
+            "losses": 1,
+            "net_profit": row["summary"]["net_profit"],
+        }
+        for row in rows
+    ]
+    assert json.loads(json.dumps(result)) == result
+    assert ledger_records(rows) == [dict(entry, name=row["name"]) for row in rows for entry in row["bet_history"]]
+    assert (rows, SCHEDULE, protocol) == before
+
+
+def test_empty_comparison_and_sparse_schedule():
+    assert comparison_to_records([]) == {"protocol": {}, "rows": []}
+    assert ledger_records([]) == []
+    assert comparison_to_records([], data={})["protocol"] == {
+        "periods": {"min": None, "max": None, "count": 0},
+        "games": 0,
+    }
+    result = comparison_to_records([], data={8: [], 2: SCHEDULE[2]}, protocol={"games": 20})
+    assert result["protocol"] == {"periods": {"min": 2, "max": 8, "count": 2}, "games": 20}
 
 
 def test_exact_ledgers_balances_pnl_roi_and_summary():
